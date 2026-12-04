@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07131d">
+  <meta name="description" content="Tennis Rivals — play arcade tennis against bots or challenge players online.">
+  <title>Tennis Rivals — Own the Court</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/game3d.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <div class="noise"></div>
+  <section id="auth-screen" class="auth-screen">
+    <div class="auth-art">
+      <div class="auth-glow"></div>
+      <div class="auth-orbit orbit-one"></div><div class="auth-orbit orbit-two"></div>
+      <div class="auth-copy">
+        <div class="eyebrow"><span class="pulse-dot"></span> THE COURT IS OPEN</div>
+        <h1>OWN<br>THE <span>COURT.</span></h1>
+        <p>Outplay the bots. Challenge your friends. Build your legend.</p>
+        <div class="auth-stats"><div><b>3D</b><small>ARCADE TENNIS</small></div><div><b>1v1</b><small>ONLINE BATTLES</small></div><div><b>∞</b><small>WAYS TO LEVEL UP</small></div></div>
+      </div>
+      <div class="auth-court-shape"><div class="court-shape-lines"></div><div class="court-ball"></div></div>
+    </div>
+    <div class="auth-panel">
+      <div class="auth-form-wrap">
+        <div class="brand-lockup"><div class="brand-mark">TR</div><div><strong>TENNIS RIVALS</strong><small>THE NEXT POINT IS YOURS</small></div></div>
+        <div class="auth-heading"><span class="eyebrow">WELCOME TO THE CLUB</span><h2 id="auth-title">Sign in to play</h2><p id="auth-subtitle">Your next rivalry starts right here.</p></div>
+        <form id="auth-form">
+          <label>USERNAME<input id="auth-username" autocomplete="username" minlength="3" maxlength="16" placeholder="Your player name" required></label>
+          <label>PASSWORD<input id="auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required></label>
+          <button class="btn btn-primary btn-full" type="submit" id="auth-submit">ENTER THE COURT <span>↗</span></button>
+        </form>
+        <p class="auth-error" id="auth-error" aria-live="polite"></p>
+        <div class="auth-switch"><span id="auth-switch-label">New to Tennis Rivals?</span> <button id="auth-switch" class="text-button">Create an account</button></div>
+        <button id="guest-play" class="btn btn-ghost btn-full">Play a quick demo as guest</button>
+        <p class="tiny-note">No downloads. Play in your browser.</p>
+      </div>
+    </div>
+  </section>
+
+  <div id="app-shell" class="app-shell hidden">
+    <header class="topbar">
+      <a class="brand-lockup compact" href="#home" aria-label="Tennis Rivals home"><div class="brand-mark">TR</div><div><strong>TENNIS RIVALS</strong><small>OWN THE COURT</small></div></a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="home">Home</button>
+        <button class="nav-item" data-view="shop">Racket lab</button>
+        <button class="nav-item" data-view="rankings">Rankings</button>
+      </nav>
+      <div class="top-actions">
+        <div class="wallet"><span class="coin-icon">✦</span><b id="top-coins">300</b><small>COINS</small></div>
+        <button class="avatar-button" id="profile-button" title="Player profile"><span id="avatar-initial">P</span></button>
+        <button class="icon-button admin-launch" id="admin-launch" title="Admin panel">⚙</button>
+      </div>
+    </header>
+
+    <main id="main-content" class="main-content">
+      <section id="view-home" class="view active-view">
+        <div class="welcome-row"><div><div class="eyebrow"><span class="pulse-dot"></span> SEASON 01 · HARD COURT</div><h1>Ready to <span>rally?</span></h1><p>Every point is a chance to make a statement.</p></div><div class="player-mini-card"><div class="mini-avatar" id="mini-avatar">P</div><div><b id="mini-name">Player</b><small id="mini-level">LEVEL 1 · ROOKIE</small></div><div class="level-ring" id="level-ring">1</div></div></div>
+        <div class="hero-grid">
+          <article class="hero-card online-card">
+            <div class="card-topline"><span class="mode-tag"><i class="live-dot"></i> LIVE COMPETITION</span><span class="card-index">01 / 03</span></div>
+            <div class="hero-card-content"><h2>Real players.<br><em>Real rivalries.</em></h2><p>Jump into a quick match or invite someone with a private room code.</p><div class="hero-actions"><button class="btn btn-lime" id="quick-match">QUICK MATCH <span>↗</span></button><button class="btn btn-outline-light" id="create-room">PRIVATE ROOM +</button></div></div>
+            <div class="hero-art online-art"><div class="court-card-lines"></div><div class="art-racket racket-a"></div><div class="art-racket racket-b"></div><div class="art-ball"></div><span class="art-label">1V1<br>SHOWDOWN</span></div>
+          </article>
+          <article class="hero-card bot-card">
+            <div class="card-topline"><span class="mode-tag bot-tag">TRAINING GROUNDS</span><span class="card-index">02 / 03</span></div>
+            <div class="bot-copy"><h2>Make bots<br><em>beg for mercy.</em></h2><p>Choose your challenge and sharpen every shot.</p><div class="difficulty-wrap"><label for="bot-difficulty">OPPONENT SKILL</label><select id="bot-difficulty"><option value="rookie">Rookie</option><option value="club" selected>Club player</option><option value="pro">Pro</option><option value="legend">Legend</option></select></div><button class="btn btn-dark" id="play-bot">PLAY VS BOT <span>↗</span></button></div>
+            <div class="bot-figure"><div class="bot-head"></div><div class="bot-body"></div><div class="bot-racket"></div></div>
+          </article>
+        </div>
+        <div class="section-heading"><div><span class="eyebrow">BUILD YOUR ADVANTAGE</span><h2>Make every upgrade count.</h2></div><button class="text-button arrow-link" data-go="shop">VISIT RACKET LAB ↗</button></div>
+        <div class="feature-grid">
+          <article class="feature-card racket-feature"><div class="feature-graphic racket-graphic"><div class="racket-frame"></div></div><div><span class="feature-kicker">EQUIPMENT</span><h3>Find your weapon.</h3><p>Unlock rackets built for power, speed and precision.</p><button class="small-link" data-go="shop">EXPLORE RACKETS ↗</button></div></article>
+          <article class="feature-card power-feature"><div class="feature-graphic power-graphic"><div class="power-bolt">ϟ</div></div><div><span class="feature-kicker">SPECIAL ABILITIES</span><h3>Flip the rally.</h3><p>Charge your energy and unleash a signature shot.</p><button class="small-link" id="power-info">SEE HOW IT WORKS ↗</button></div></article>
+          <article class="feature-card stats-feature"><div class="feature-graphic stats-graphic"><div class="stats-bars"><i></i><i></i><i></i><i></i><i></i></div></div><div><span class="feature-kicker">YOUR JOURNEY</span><h3>Climb the ladder.</h3><p>Earn XP, stack wins and leave your mark.</p><button class="small-link" data-go="rankings">VIEW RANKINGS ↗</button></div></article>
+        </div>
+        <div class="bottom-strip"><div><span class="eyebrow">DAILY DROP</span><b>Free coins. Fresh start.</b><small>Claim 100 coins once per day.</small></div><button class="btn btn-dark" id="daily-reward">CLAIM +100 ✦</button></div>
+      </section>
+
+      <section id="view-shop" class="view">
+        <div class="page-heading"><div><span class="eyebrow">EQUIPMENT DEPARTMENT</span><h1>The <span>racket lab.</span></h1><p>Every racket has a different way to win the point.</p></div><div class="shop-balance"><span>YOUR BALANCE</span><b>✦ <strong id="shop-coins">300</strong></b></div></div>
+        <div class="stat-legend"><span>POWER <i class="legend-power"></i></span><span>CONTROL <i class="legend-control"></i></span><span>SPEED <i class="legend-speed"></i></span></div>
+        <div id="racket-grid" class="racket-grid"></div>
+      </section>
+
+      <section id="view-rankings" class="view">
+        <div class="page-heading"><div><span class="eyebrow">THE GLOBAL COURT</span><h1>Make your <span>mark.</span></h1><p>The leaderboard starts with your next match.</p></div></div>
+        <div class="ranking-panel"><div class="ranking-head"><div><span class="eyebrow">SEASON 01</span><h2>Player standings</h2></div><span class="season-pill">● LIVE SEASON</span></div><div class="ranking-table-head"><span>PLAYER</span><span>WINS</span><span>LOSSES</span><span>LEVEL</span></div><div id="ranking-rows" class="ranking-rows"><div class="empty-state">Sign in and play matches to start your climb.</div></div></div>
+      </section>
+
+      <section id="view-profile" class="view">
+        <div class="page-heading"><div><span class="eyebrow">PLAYER CARD</span><h1>Your <span>profile.</span></h1><p>All the numbers behind your game.</p></div></div>
+        <div class="profile-panel"><div class="profile-large-avatar" id="profile-large-avatar">P</div><div class="profile-main"><h2 id="profile-name">Player</h2><span class="season-pill">ROOKIE · SEASON 01</span><div class="profile-stats"><div><b id="profile-wins">0</b><small>WINS</small></div><div><b id="profile-losses">0</b><small>LOSSES</small></div><div><b id="profile-xp">0</b><small>XP</small></div><div><b id="profile-coins">300</b><small>COINS</small></div></div></div><button class="btn btn-ghost" id="sign-out">SIGN OUT</button></div>
+      </section>
+
+      <section id="view-game" class="view game-view">
+        <div class="game-topline"><button class="back-button" id="leave-game">← BACK TO CLUB</button><div class="match-live"><i class="live-dot"></i><span id="match-mode-label">BOT MATCH</span></div><span id="match-status" class="match-status">FIRST TO 5 POINTS</span></div>
+        <div class="game-layout">
+          <div class="court-panel"><div class="scoreboard"><div class="score-player"><span class="score-avatar you-avatar">YOU</span><div><b id="score-you-name">YOU</b><small>PLAYER 01</small></div><strong id="score-you">0</strong></div><div class="score-divider">:</div><div class="score-player opponent-score"><span class="score-avatar bot-avatar">OPP</span><div><b id="score-opponent-name">RIVAL</b><small>PLAYER 02</small></div><strong id="score-opponent">0</strong></div></div><div id="court" class="court-canvas-wrap"><div class="court-loading" id="court-loading"><div class="loading-spinner"></div><span>PREPARING THE COURT…</span></div><div class="court-overlay-message" id="court-message">GET READY</div></div><div class="court-controls"><div class="controls-copy"><b>CONTROLS</b><span>Move <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows · Swing <kbd>SPACE</kbd> · Power <kbd>E</kbd></span></div><div class="energy-meter"><span>ENERGY</span><div class="energy-track"><i id="energy-fill"></i></div></div></div></div>
+          <aside class="match-sidebar"><div class="match-side-block"><span class="eyebrow">MATCH OBJECTIVE</span><h3>First to <em>5 points.</em></h3><p>Win the rally. Own the court.</p></div><div class="match-side-block ability-block"><span class="eyebrow">SIGNATURE POWER</span><div class="ability-icon">ϟ</div><h3>Power-up loadout</h3><p>Build energy during rallies. Choose a power, then press E at 100%.</p><label class="power-select-label" for="power-select">EQUIPPED POWER</label><select id="power-select" class="power-select"><option value="lightning">Lightning Shot</option><option value="curve">Curveball</option><option value="dash">Turbo Dash</option></select><span class="ability-hint">PRESS <kbd>E</kbd> TO ACTIVATE</span></div><div class="match-side-block match-tips"><span class="eyebrow">PRO TIP</span><p id="match-tip">Move into position before swinging. Timing beats button mashing.</p></div><button class="btn btn-ghost btn-full" id="forfeit-match">FORFEIT MATCH</button></aside>
+        </div>
+      </section>
+    </main>
+    <footer class="footer"><span>© 2026 TENNIS RIVALS</span><span>PLAY FAIR. PLAY BOLD.</span><span>BUILT FOR THE NEXT GENERATION.</span></footer>
+  </div>
+
+  <div id="room-modal" class="modal hidden"><div class="modal-card"><button class="modal-close" data-close="room-modal">×</button><span class="eyebrow">INVITE YOUR RIVAL</span><h2>Private <em>court.</em></h2><p>Create a room and share the code, or enter a code from a friend.</p><div id="created-room" class="created-room hidden"><small>YOUR ROOM CODE</small><b id="room-code">------</b><button class="btn btn-ghost btn-full" id="copy-room">COPY CODE</button><span>Waiting for your opponent…</span></div><div class="modal-divider"><span>OR JOIN A ROOM</span></div><div class="join-row"><input id="join-code" maxlength="6" placeholder="6-CHARACTER CODE"><button class="btn btn-primary" id="join-room">JOIN ↗</button></div><p class="modal-error" id="room-error"></p></div></div>
+
+  <div id="admin-modal" class="modal hidden"><div class="modal-card admin-modal-card"><button class="modal-close" data-close="admin-modal">×</button><div id="admin-login-view"><span class="eyebrow">RESTRICTED ACCESS</span><h2>Admin <em>control.</em></h2><p>This area is for the game administrator only.</p><form id="admin-login-form"><label>ADMIN PASSWORD<input id="admin-password" type="password" autocomplete="current-password" placeholder="Enter admin password" required></label><button class="btn btn-primary btn-full" type="submit">UNLOCK PANEL ↗</button></form><p class="modal-error" id="admin-error"></p></div><div id="admin-dashboard" class="hidden"><div class="admin-head"><div><span class="eyebrow">CONTROL ROOM</span><h2>Admin <em>dashboard.</em></h2></div><span class="admin-status">● SECURE SESSION</span></div><div class="admin-stats"><div><small>PLAYERS</small><b id="admin-players-count">0</b></div><div><small>TOTAL WINS</small><b id="admin-wins-count">0</b></div><div><small>COINS IN GAME</small><b id="admin-coins-count">0</b></div><div><small>BANNED</small><b id="admin-banned-count">0</b></div></div><div class="admin-player-head"><b>PLAYER MANAGEMENT</b><button class="text-button" id="refresh-admin">REFRESH ↻</button></div><div id="admin-player-list" class="admin-player-list"></div></div></div></div>
+
+  <div id="result-modal" class="modal hidden"><div class="modal-card result-card"><div class="result-spark">✦</div><span class="eyebrow" id="result-eyebrow">MATCH COMPLETE</span><h2 id="result-title">You <em>won!</em></h2><p id="result-copy">Great match. Your rewards are ready.</p><div class="result-rewards"><div><b id="result-coins">+55</b><small>COINS</small></div><div><b id="result-xp">+85</b><small>XP</small></div></div><button class="btn btn-primary btn-full" id="result-home">BACK TO CLUB ↗</button></div></div>
+  <div id="toast" class="toast" aria-live="polite"></div>
+</body>
+</html>
